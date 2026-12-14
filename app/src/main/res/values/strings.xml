@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">Peca</string>
+    <string name="app_name">PECA</string>
+    <string name="onboarding_subtitle">Track your cycle with confidence</string>
+    <string name="get_started">Get Started</string>
 </resources>
