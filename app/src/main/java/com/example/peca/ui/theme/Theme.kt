@@ -7,19 +7,24 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColors = lightColorScheme(
     primary = PecaTeal,
-    onPrimary = LightBackground,
+    onPrimary = Color.White,
     secondary = PecaGreen,
     onSecondary = LightText,
     background = LightBackground,
     onBackground = LightText,
     surface = LightSurface,
-    onSurface = LightText
+    onSurface = LightText,
+    surfaceVariant = Color(0xFFF5F9FA),
+    onSurfaceVariant = Color(0xFF4A6368),
+    outline = Color(0xFFB8CDD2),
+    outlineVariant = Color(0xFFD5E3E7)
 )
 
 private val DarkColors = darkColorScheme(
@@ -30,7 +35,11 @@ private val DarkColors = darkColorScheme(
     background = DarkBackground,
     onBackground = DarkText,
     surface = DarkSurface,
-    onSurface = DarkText
+    onSurface = DarkText,
+    surfaceVariant = Color(0xFF1E353A),
+    onSurfaceVariant = Color(0xFFA8C5CC),
+    outline = Color(0xFF3A5A61),
+    outlineVariant = Color(0xFF264046)
 )
 
 @Composable

@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">PECA</string>
-    <string name="onboarding_subtitle">Track your cycle with confidence</string>
+    <string name="onboarding_welcome">Your personal companion for understanding your cycle and caring for yourself every day.</string>
     <string name="get_started">Get Started</string>
 </resources>

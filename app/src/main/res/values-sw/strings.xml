@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">PECA</string>
-    <string name="onboarding_subtitle">Fuatilia mzunguko wako kwa uhakika</string>
+    <string name="onboarding_welcome">Mwongozo wako binafsi wa huduma ya hedhi</string>
     <string name="get_started">Anza Sasa</string>
 </resources>

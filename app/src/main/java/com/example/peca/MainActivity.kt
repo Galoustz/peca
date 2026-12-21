@@ -9,45 +9,60 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.peca.data.OnboardingPreferences
+import com.example.peca.ui.i18n.LocalStrings
+import com.example.peca.ui.i18n.englishStrings
+import com.example.peca.ui.i18n.swahiliStrings
+import com.example.peca.ui.navigation.PecaNavGraph
 import com.example.peca.ui.screens.OnboardingScreen
+import com.example.peca.ui.screens.SignupScreen
 import com.example.peca.ui.theme.PecaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PecaTheme {
-                val preferences = remember { OnboardingPreferences(applicationContext) }
-                val completed by preferences.onboardingCompleted.collectAsState(initial = null)
+            val preferences = remember { OnboardingPreferences(applicationContext) }
 
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    when (completed) {
-                        null -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator()
-                            }
-                        }
-                        true -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("Home Screen")
-                            }
-                        }
-                        false -> {
-                            OnboardingScreen(
-                                preferences = preferences,
-                                onGetStarted = {
-                                    // Baadaye: navigation kwenda Home
+            val onboardingDone by preferences.onboardingCompleted.collectAsState(initial = null)
+            val signupDone by preferences.signupCompleted.collectAsState(initial = null)
+            val darkMode by preferences.darkMode.collectAsState(initial = false)
+            val language by preferences.language.collectAsState(initial = "en")
+
+            val strings = remember(language) {
+                if (language == "sw") swahiliStrings else englishStrings
+            }
+
+            val onboarding = onboardingDone
+            val signup = signupDone
+
+            PecaTheme(darkTheme = darkMode) {
+                CompositionLocalProvider(LocalStrings provides strings) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        when {
+                            onboarding == null || signup == null -> {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator()
                                 }
-                            )
+                            }
+                            onboarding == false -> {
+                                OnboardingScreen(
+                                    preferences = preferences,
+                                    onGetStarted = {}
+                                )
+                            }
+                            signup == false -> {
+                                SignupScreen(
+                                    preferences = preferences,
+                                    onSignupComplete = {}
+                                )
+                            }
+                            else -> PecaNavGraph()
                         }
                     }
                 }
