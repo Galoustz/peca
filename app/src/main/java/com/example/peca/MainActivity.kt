@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.peca.data.OnboardingPreferences
+import com.example.peca.notifications.ReminderScheduler
 import com.example.peca.ui.i18n.LocalStrings
 import com.example.peca.ui.i18n.englishStrings
 import com.example.peca.ui.i18n.swahiliStrings
@@ -20,6 +21,10 @@ import com.example.peca.ui.theme.PecaTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Schedule the daily period reminder worker
+        ReminderScheduler.schedule(applicationContext)
+
         setContent {
             val preferences = remember { OnboardingPreferences(applicationContext) }
 

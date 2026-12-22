@@ -17,6 +17,7 @@ class OnboardingPreferences(private val context: Context) {
     private val userNameKey = stringPreferencesKey("user_name")
     private val darkModeKey = booleanPreferencesKey("dark_mode")
     private val languageKey = stringPreferencesKey("language")
+    private val reminderKey = booleanPreferencesKey("reminder_enabled")
 
     val onboardingCompleted: Flow<Boolean> =
         context.dataStore.data.map { it[onboardingKey] ?: false }
@@ -32,6 +33,9 @@ class OnboardingPreferences(private val context: Context) {
 
     val language: Flow<String> =
         context.dataStore.data.map { it[languageKey] ?: "en" }
+
+    val reminderEnabled: Flow<Boolean> =
+        context.dataStore.data.map { it[reminderKey] ?: true }
 
     suspend fun setOnboardingCompleted() {
         context.dataStore.edit { it[onboardingKey] = true }
@@ -54,6 +58,10 @@ class OnboardingPreferences(private val context: Context) {
 
     suspend fun setLanguage(lang: String) {
         context.dataStore.edit { it[languageKey] = lang }
+    }
+
+    suspend fun setReminderEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[reminderKey] = enabled }
     }
 
     suspend fun clearAll() {
