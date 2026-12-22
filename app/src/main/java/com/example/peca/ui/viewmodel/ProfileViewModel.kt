@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.peca.data.OnboardingPreferences
 import com.example.peca.data.PecaDatabase
 import com.example.peca.data.UserCycle
+import com.example.peca.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,6 +25,7 @@ data class ProfileUiState(
     val daysSinceLastPeriod: Int = 0,
     val darkMode: Boolean = false,
     val language: String = "en",
+    val reminderEnabled: Boolean = true,
     val isLoading: Boolean = true
 )
 
@@ -36,8 +38,9 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         db.userCycleDao().getLatestCycle(),
         prefs.userName,
         prefs.darkMode,
-        prefs.language
-    ) { cycle, name, darkMode, lang ->
+        prefs.language,
+        prefs.reminderEnabled
+    ) { cycle, name, darkMode, lang, reminder ->
         val effective = cycle ?: defaultCycle()
         val today = LocalDate.now()
         val start = effective.startDate.toLocalDate()
@@ -54,6 +57,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             daysSinceLastPeriod = rawDaysSince,
             darkMode = darkMode,
             language = lang,
+            reminderEnabled = reminder,
             isLoading = false
         )
     }.stateIn(
@@ -68,6 +72,15 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     fun setLanguage(lang: String) {
         viewModelScope.launch { prefs.setLanguage(lang) }
+    }
+
+    fun setReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setReminderEnabled(enabled)
+            val app = getApplication<Application>()
+            if (enabled) ReminderScheduler.schedule(app)
+            else ReminderScheduler.cancel(app)
+        }
     }
 
     fun updateDetails(name: String, cycleLength: Int, daysSince: Int) {

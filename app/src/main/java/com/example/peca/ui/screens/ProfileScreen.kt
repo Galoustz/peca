@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -215,6 +214,43 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     color = primary.copy(alpha = 0.1f)
                 )
 
+                // Reminder (MPYA)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = s.reminder,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = onBg
+                        )
+                        Text(
+                            text = s.reminderDesc,
+                            fontSize = 11.sp,
+                            color = sub
+                        )
+                    }
+                    Switch(
+                        checked = state.reminderEnabled,
+                        onCheckedChange = { viewModel.setReminderEnabled(it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = primary,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = primary.copy(alpha = 0.3f)
+                        )
+                    )
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    color = primary.copy(alpha = 0.1f)
+                )
+
                 // Language
                 Column(
                     modifier = Modifier
@@ -312,7 +348,11 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     viewModel.logout()
                     showLogout = false
                 }) {
-                    Text(text = s.logout, color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = s.logout,
+                        color = Color(0xFFC62828),
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             },
             dismissButton = {
