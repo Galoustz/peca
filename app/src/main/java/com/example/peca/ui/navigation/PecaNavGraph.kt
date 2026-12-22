@@ -3,6 +3,7 @@ package com.example.peca.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,16 +21,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.peca.ui.i18n.LocalStrings
+import com.example.peca.ui.permission.RequestNotificationPermissionIfNeeded
 import com.example.peca.ui.screens.HomeScreen
 import com.example.peca.ui.screens.ProfileScreen
-import com.example.peca.ui.theme.PecaTeal
 
 @Composable
 fun PecaNavGraph() {
     val navController = rememberNavController()
 
+    // Ask for notification permission once on Android 13+
+    RequestNotificationPermissionIfNeeded()
+
     Scaffold(
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = { PecaBottomBar(navController) }
     ) { padding ->
         NavHost(
@@ -47,9 +52,10 @@ fun PecaNavGraph() {
 private fun PecaBottomBar(navController: NavHostController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val s = LocalStrings.current
 
     Surface(
-        color = Color.White,
+        color = MaterialTheme.colorScheme.background,
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -61,12 +67,12 @@ private fun PecaBottomBar(navController: NavHostController) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             BottomTab(
-                label = "Home",
+                label = s.homeTab,
                 selected = currentRoute == "home",
                 onClick = { navigateSingle(navController, "home") }
             )
             BottomTab(
-                label = "Profile",
+                label = s.profileTab,
                 selected = currentRoute == "profile",
                 onClick = { navigateSingle(navController, "profile") }
             )
@@ -80,6 +86,9 @@ private fun BottomTab(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val sub = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -92,14 +101,14 @@ private fun BottomTab(
             text = label,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (selected) PecaTeal else Color(0xFF8FA8AE)
+            color = if (selected) primary else sub
         )
         Spacer(modifier = Modifier.height(5.dp))
         Box(
             modifier = Modifier
                 .width(22.dp)
                 .height(2.dp)
-                .background(if (selected) PecaTeal else Color.Transparent)
+                .background(if (selected) primary else Color.Transparent)
         )
     }
 }
