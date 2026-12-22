@@ -20,8 +20,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.peca.ui.i18n.LocalStrings
+import com.example.peca.ui.i18n.PecaStrings
 import com.example.peca.ui.viewmodel.CyclePhase
 import com.example.peca.ui.viewmodel.HomeViewModel
+import com.example.peca.ui.viewmodel.TipViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -29,8 +31,12 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    viewModel: HomeViewModel = viewModel(),
+    tipViewModel: TipViewModel = viewModel()
+) {
     val state by viewModel.uiState.collectAsState()
+    val tip by tipViewModel.uiState.collectAsState()
     val s = LocalStrings.current
     val primary = MaterialTheme.colorScheme.primary
     val onBg = MaterialTheme.colorScheme.onBackground
@@ -138,7 +144,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
 
             Spacer(Modifier.height(16.dp))
 
-            // PHASE
+            // PHASE CARD
             val phaseTitle = when (state.phase) {
                 CyclePhase.Menstrual -> s.menstrualTitle
                 CyclePhase.Follicular -> s.follicularTitle
@@ -176,9 +182,72 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text(text = phaseTitle, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = primary)
+                    Text(
+                        text = phaseTitle,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primary
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Text(text = phaseDesc, fontSize = 13.sp, color = sub, lineHeight = 19.sp)
+                    Text(
+                        text = phaseDesc,
+                        fontSize = 13.sp,
+                        color = sub,
+                        lineHeight = 19.sp
+                    )
+                }
+            }
+
+            // DAILY TIP CARD
+            if (tip.tipText.isNotBlank() || tip.isLoading) {
+                Spacer(Modifier.height(16.dp))
+                Surface(
+                    color = cardBg,
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .clickable { tipViewModel.refresh() }
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (s.languageCode == "sw") "USHAURI WA LEO" else "TODAY'S TIP",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = sub,
+                                letterSpacing = 1.sp
+                            )
+                            Spacer(Modifier.weight(1f))
+                            if (tip.isOffline && tip.tipText.isNotBlank()) {
+                                Text(
+                                    text = if (s.languageCode == "sw") "IMEHIFADHIWA" else "OFFLINE",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    letterSpacing = 0.6.sp
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        if (tip.tipText.isNotBlank()) {
+                            Text(
+                                text = tip.tipText,
+                                fontSize = 14.sp,
+                                color = onBg,
+                                lineHeight = 20.sp
+                            )
+                        } else {
+                            Text(
+                                text = if (s.languageCode == "sw") "Inapakia..." else "Loading...",
+                                fontSize = 14.sp,
+                                color = sub
+                            )
+                        }
+                    }
                 }
             }
 
@@ -187,9 +256,8 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel()) {
     }
 }
 
-// Helper extension for days unit
 @Composable
-private fun com.example.peca.ui.i18n.PecaStrings.daysUnit(): String =
+private fun PecaStrings.daysUnit(): String =
     if (languageCode == "sw") "siku" else "days"
 
 @Composable
