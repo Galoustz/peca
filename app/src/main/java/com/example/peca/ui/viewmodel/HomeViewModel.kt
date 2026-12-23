@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.peca.data.OnboardingPreferences
 import com.example.peca.data.PecaDatabase
 import com.example.peca.data.UserCycle
+import com.example.peca.domain.CycleLogic
+import com.example.peca.domain.CyclePhase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -14,8 +16,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-
-enum class CyclePhase { Menstrual, Follicular, Ovulation, Luteal }
 
 data class HomeUiState(
     val userName: String = "",
@@ -53,7 +53,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             daysUntilNext = daysUntilNext,
             nextPeriodDate = nextPeriod,
             periodStartDate = start,
-            phase = phaseFor(dayOfCycle),
+            phase = CycleLogic.phaseFor(dayOfCycle),
             isLoading = false
         )
     }.stateIn(
@@ -61,13 +61,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = HomeUiState()
     )
-
-    private fun phaseFor(day: Int): CyclePhase = when (day) {
-        in 1..5 -> CyclePhase.Menstrual
-        in 6..13 -> CyclePhase.Follicular
-        in 14..16 -> CyclePhase.Ovulation
-        else -> CyclePhase.Luteal
-    }
 
     private fun defaultCycle(): UserCycle {
         val fiveDaysAgo = LocalDate.now().minusDays(5)

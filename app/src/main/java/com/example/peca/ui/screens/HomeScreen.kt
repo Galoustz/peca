@@ -19,15 +19,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.peca.domain.CycleLogic
+import com.example.peca.domain.CyclePhase
+import com.example.peca.domain.DayCategory
 import com.example.peca.ui.i18n.LocalStrings
 import com.example.peca.ui.i18n.PecaStrings
-import com.example.peca.ui.viewmodel.CyclePhase
 import com.example.peca.ui.viewmodel.HomeViewModel
 import com.example.peca.ui.viewmodel.TipViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 @Composable
@@ -324,7 +325,7 @@ private fun MonthCalendar(
                         if (day != null) {
                             val date = displayedMonth.atDay(day)
                             val isToday = date == today
-                            val category = categoryFor(date, periodStart, cycleLength)
+                            val category = CycleLogic.categoryFor(date, periodStart, cycleLength)
                             val bgColor = when {
                                 isToday -> primary
                                 category == DayCategory.Period -> Color(0xFFFFCDD2)
@@ -436,17 +437,5 @@ private fun MiniStat(modifier: Modifier, label: String, value: String, unit: Str
                 )
             }
         }
-    }
-}
-
-private enum class DayCategory { Period, Fertile, Safe }
-
-private fun categoryFor(date: LocalDate, periodStart: LocalDate, cycleLength: Int): DayCategory {
-    val daysSince = ChronoUnit.DAYS.between(periodStart, date).toInt()
-    val dayInCycle = ((daysSince % cycleLength) + cycleLength) % cycleLength
-    return when {
-        dayInCycle in 0..4 -> DayCategory.Period
-        dayInCycle in 8..14 -> DayCategory.Fertile
-        else -> DayCategory.Safe
     }
 }
