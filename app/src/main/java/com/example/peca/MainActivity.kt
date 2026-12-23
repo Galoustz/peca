@@ -16,6 +16,7 @@ import com.example.peca.ui.i18n.swahiliStrings
 import com.example.peca.ui.navigation.PecaNavGraph
 import com.example.peca.ui.screens.OnboardingScreen
 import com.example.peca.ui.screens.SignupScreen
+import com.example.peca.ui.screens.SplashScreen
 import com.example.peca.ui.theme.PecaTheme
 
 class MainActivity : ComponentActivity() {
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
                 if (language == "sw") swahiliStrings else englishStrings
             }
 
+            var splashDone by remember { mutableStateOf(false) }
             val onboarding = onboardingDone
             val signup = signupDone
 
@@ -46,28 +48,32 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        when {
-                            onboarding == null || signup == null -> {
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator()
+                        if (!splashDone) {
+                            SplashScreen(onFinished = { splashDone = true })
+                        } else {
+                            when {
+                                onboarding == null || signup == null -> {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator()
+                                    }
                                 }
+                                onboarding == false -> {
+                                    OnboardingScreen(
+                                        preferences = preferences,
+                                        onGetStarted = {}
+                                    )
+                                }
+                                signup == false -> {
+                                    SignupScreen(
+                                        preferences = preferences,
+                                        onSignupComplete = {}
+                                    )
+                                }
+                                else -> PecaNavGraph()
                             }
-                            onboarding == false -> {
-                                OnboardingScreen(
-                                    preferences = preferences,
-                                    onGetStarted = {}
-                                )
-                            }
-                            signup == false -> {
-                                SignupScreen(
-                                    preferences = preferences,
-                                    onSignupComplete = {}
-                                )
-                            }
-                            else -> PecaNavGraph()
                         }
                     }
                 }
