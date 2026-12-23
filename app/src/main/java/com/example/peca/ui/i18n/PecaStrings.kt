@@ -67,6 +67,15 @@ data class PecaStrings(
     val cycleLabel: String,
     val nextLabel: String,
 
+    // About & Privacy
+    val about: String,
+    val aboutDesc: String,
+    val aboutTitle: String,
+    val aboutBody: String,
+    val privacyTitle: String,
+    val privacyBody: String,
+    val close: String,
+
     // Nav
     val homeTab: String,
     val profileTab: String
@@ -135,6 +144,14 @@ val englishStrings = PecaStrings(
     cycleLabel = "CYCLE",
     nextLabel = "NEXT",
 
+    about = "About PECA",
+    aboutDesc = "Version, info, and privacy",
+    aboutTitle = "About PECA",
+    aboutBody = "PECA (Period Care) is a simple, private companion for tracking your menstrual cycle.\n\nFeatures:\n• Cycle calendar with period, fertile, and safe days\n• Daily wellness tips (works offline)\n• Period reminders\n• English and Kiswahili\n• Light and dark themes\n\nVersion 1.0\n\nDeveloped as an academic project for Mobile Application Development (ITU08111).",
+    privacyTitle = "Privacy Policy",
+    privacyBody = "Your privacy matters.\n\n• All your data is stored locally on your device\n• No account is required\n• No data is sent to external servers, except:\n   – Wellness tips are fetched anonymously from api.adviceslip.com\n• You can delete all your data at any time by logging out\n\nYour cycle information never leaves your device.",
+    close = "Close",
+
     homeTab = "Home",
     profileTab = "Profile"
 )
@@ -199,6 +216,14 @@ val swahiliStrings = PecaStrings(
     dayLabel = "SIKU",
     cycleLabel = "MZUNGUKO",
     nextLabel = "IJAYO",
+
+    about = "Kuhusu PECA",
+    aboutDesc = "Toleo, taarifa, na faragha",
+    aboutTitle = "Kuhusu PECA",
+    aboutBody = "PECA (Period Care) ni mwongozo rahisi na wa faragha wa kufuatilia mzunguko wako wa hedhi.\n\nVipengele:\n• Kalenda ya mzunguko (hedhi, kuzaa, salama)\n• Ushauri wa afya wa kila siku (unafanya kazi bila mtandao)\n• Vikumbusho vya hedhi\n• Kiingereza na Kiswahili\n• Mandhari meupe na meusi\n\nToleo 1.0\n\nImetengenezwa kama mradi wa kitaaluma wa Mobile Application Development (ITU08111).",
+    privacyTitle = "Sera ya Faragha",
+    privacyBody = "Faragha yako ni muhimu.\n\n• Data yako yote inahifadhiwa kwenye kifaa chako\n• Hakuna akaunti inayohitajika\n• Hakuna data inayotumwa kwa seva za nje, isipokuwa:\n   – Ushauri wa afya unachukuliwa bila jina kutoka api.adviceslip.com\n• Unaweza kufuta data yako yote wakati wowote kwa kutoka (logout)\n\nTaarifa ya mzunguko wako haiondoki kwenye kifaa chako.",
+    close = "Funga",
 
     homeTab = "Nyumbani",
     profileTab = "Wasifu"

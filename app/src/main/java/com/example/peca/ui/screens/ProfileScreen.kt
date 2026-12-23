@@ -34,6 +34,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
 
     var showEdit by remember { mutableStateOf(false) }
     var showLogout by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -143,34 +145,13 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         ) {
             Column(modifier = Modifier.padding(4.dp)) {
                 // Edit Details
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { showEdit = true }
-                        .padding(horizontal = 14.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = s.editDetails,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = onBg
-                        )
-                        Text(
-                            text = s.editDetailsDesc,
-                            fontSize = 11.sp,
-                            color = sub
-                        )
-                    }
-                    Text(
-                        text = s.edit,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = primary
-                    )
-                }
+                SettingsRow(
+                    title = s.editDetails,
+                    subtitle = s.editDetailsDesc,
+                    trailing = s.edit,
+                    onClick = { showEdit = true },
+                    primary = primary, onBg = onBg, sub = sub
+                )
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 14.dp),
@@ -185,17 +166,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = s.darkMode,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = onBg
-                        )
-                        Text(
-                            text = s.darkModeDesc,
-                            fontSize = 11.sp,
-                            color = sub
-                        )
+                        Text(text = s.darkMode, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = onBg)
+                        Text(text = s.darkModeDesc, fontSize = 11.sp, color = sub)
                     }
                     Switch(
                         checked = state.darkMode,
@@ -214,7 +186,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     color = primary.copy(alpha = 0.1f)
                 )
 
-                // Reminder (MPYA)
+                // Reminder
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -222,17 +194,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = s.reminder,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = onBg
-                        )
-                        Text(
-                            text = s.reminderDesc,
-                            fontSize = 11.sp,
-                            color = sub
-                        )
+                        Text(text = s.reminder, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = onBg)
+                        Text(text = s.reminderDesc, fontSize = 11.sp, color = sub)
                     }
                     Switch(
                         checked = state.reminderEnabled,
@@ -257,17 +220,8 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
-                    Text(
-                        text = s.language,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = onBg
-                    )
-                    Text(
-                        text = s.languageDesc,
-                        fontSize = 11.sp,
-                        color = sub
-                    )
+                    Text(text = s.language, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = onBg)
+                    Text(text = s.languageDesc, fontSize = 11.sp, color = sub)
                     Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -289,6 +243,34 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                         ) { viewModel.setLanguage("sw") }
                     }
                 }
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    color = primary.copy(alpha = 0.1f)
+                )
+
+                // About
+                SettingsRow(
+                    title = s.about,
+                    subtitle = s.aboutDesc,
+                    trailing = "›",
+                    onClick = { showAbout = true },
+                    primary = primary, onBg = onBg, sub = sub
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    color = primary.copy(alpha = 0.1f)
+                )
+
+                // Privacy
+                SettingsRow(
+                    title = s.privacyTitle,
+                    subtitle = "",
+                    trailing = "›",
+                    onClick = { showPrivacy = true },
+                    primary = primary, onBg = onBg, sub = sub
+                )
             }
         }
 
@@ -320,6 +302,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         Spacer(Modifier.height(32.dp))
     }
 
+    // EDIT DETAILS DIALOG
     if (showEdit) {
         EditDetailsDialog(
             initialName = state.userName,
@@ -333,6 +316,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
         )
     }
 
+    // LOGOUT CONFIRM DIALOG
     if (showLogout) {
         AlertDialog(
             onDismissRequest = { showLogout = false },
@@ -348,11 +332,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
                     viewModel.logout()
                     showLogout = false
                 }) {
-                    Text(
-                        text = s.logout,
-                        color = Color(0xFFC62828),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Text(text = s.logout, color = Color(0xFFC62828), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -362,6 +342,101 @@ fun ProfileScreen(viewModel: ProfileViewModel = viewModel()) {
             }
         )
     }
+
+    // ABOUT DIALOG
+    if (showAbout) {
+        TextInfoDialog(
+            title = s.aboutTitle,
+            body = s.aboutBody,
+            closeLabel = s.close,
+            onDismiss = { showAbout = false }
+        )
+    }
+
+    // PRIVACY DIALOG
+    if (showPrivacy) {
+        TextInfoDialog(
+            title = s.privacyTitle,
+            body = s.privacyBody,
+            closeLabel = s.close,
+            onDismiss = { showPrivacy = false }
+        )
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    title: String,
+    subtitle: String,
+    trailing: String,
+    onClick: () -> Unit,
+    primary: Color,
+    onBg: Color,
+    sub: Color
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = onBg)
+            if (subtitle.isNotBlank()) {
+                Text(text = subtitle, fontSize = 11.sp, color = sub)
+            }
+        }
+        Text(
+            text = trailing,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = primary
+        )
+    }
+}
+
+@Composable
+private fun TextInfoDialog(
+    title: String,
+    body: String,
+    closeLabel: String,
+    onDismiss: () -> Unit
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val onBg = MaterialTheme.colorScheme.onBackground
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = {
+            Text(text = title, fontWeight = FontWeight.Bold, color = primary)
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 400.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = body,
+                    fontSize = 13.sp,
+                    color = onBg,
+                    lineHeight = 19.sp
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = closeLabel,
+                    fontWeight = FontWeight.SemiBold,
+                    color = primary
+                )
+            }
+        }
+    )
 }
 
 @Composable
