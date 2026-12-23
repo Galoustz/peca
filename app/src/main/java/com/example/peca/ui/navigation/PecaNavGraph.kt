@@ -30,7 +30,6 @@ import com.example.peca.ui.screens.ProfileScreen
 fun PecaNavGraph() {
     val navController = rememberNavController()
 
-    // Ask for notification permission once on Android 13+
     RequestNotificationPermissionIfNeeded()
 
     Scaffold(
@@ -62,6 +61,7 @@ private fun PecaBottomBar(navController: NavHostController) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()   // <-- MPYA: push tabs above system nav bar
                 .height(56.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
