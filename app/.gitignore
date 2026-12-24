@@ -1,1 +1,5 @@
 /build
+# Release signing (MUST NOT be committed)
+*.jks
+*.keystore
+keystore.properties

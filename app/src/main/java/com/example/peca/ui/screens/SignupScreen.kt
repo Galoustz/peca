@@ -34,7 +34,7 @@ fun SignupScreen(
 
     var name by remember { mutableStateOf("") }
     var cycleLength by remember { mutableStateOf("28") }
-    var daysSince by remember { mutableStateOf("5") }
+    var daysSince by remember { mutableStateOf("0") }
 
     val cycleVal = cycleLength.toIntOrNull()
     val daysVal = daysSince.toIntOrNull()
@@ -52,6 +52,7 @@ fun SignupScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(bg)
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
