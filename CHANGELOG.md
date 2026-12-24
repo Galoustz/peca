@@ -199,6 +199,11 @@ The application addresses the seven Category B requirements through the use of R
 
 The project also demonstrates the use of MVVM architecture, local data storage, API integration and unit testing in Android application development.
 
+### Final Polish
+- Fixed signup keyboard overlap using `imePadding()`
+- Changed default "days since last period" from 5 to 0
+- Generated signed release APK (v1.0.0)
+
 ## Appendix: Declaration of Own Work
 
 I, **[Galos Magnus Mgaya]**, Registration Number **[03.9799.01.01.2021]**, declare that this project is my own work and that it has been developed in accordance with the assignment guidelines.
