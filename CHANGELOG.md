@@ -1,97 +1,208 @@
-# Changelog
+# PECA (Period Care) – Project Report
 
-All notable changes to PECA (Period Care) are documented here.
-
-Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
-
----
-
-## [1.0.0] — 2026-12-22
-
-### Added
-
-#### Core Features
-- **Cycle tracking** — Calendar view with color-coded days (period / fertile / safe)
-- **Cycle phase indicator** — Educational descriptions for Menstrual, Follicular, Ovulation, and Luteal phases
-- **Next period prediction** — Countdown with exact date
-- **Daily wellness tips** — Fetched from `api.adviceslip.com`, cached in Room for offline use
-- **Period reminders** — Daily WorkManager notification scheduled at 9 AM local time
-- **Multi-language support** — English and Kiswahili (live switching via CompositionLocal)
-- **Dark mode** — Full Material 3 theme with light and dark color schemes
-- **Edit details** — Update name, cycle length, and days since last period
-- **Logout** — Clears all user data (Room + DataStore)
-
-#### Screens
-- **Splash screen** — Animated PECA logo with fade-in, scale, and underline animation (~1.6s)
-- **Onboarding** — Welcome screen with feature highlights
-- **Signup** — Name, cycle length, days since last period (validated)
-- **Home** — Personalized greeting, calendar, stat cards, phase card, daily tip
-- **Profile** — Avatar, stats, settings (edit, dark mode, reminder, language, about, privacy, logout)
-
-#### Data Layer
-- **Room database** (version 2) with entities:
-  - `UserCycle` — start date + cycle length
-  - `WellnessTip` — tip text + cached timestamp
-  - `SymptomLog` — date, symptoms, mood, notes
-- **DataStore Preferences** — onboarding state, signup state, username, dark mode, language, reminder toggle
-- **TipRepository** — API fetch with Room cache fallback (offline-first)
-- **Retrofit + OkHttp** — HTTP client with 10s timeout and logging interceptor
-
-#### Background
-- **WorkManager** — `PeriodReminderWorker` runs daily to check if period is approaching
-- **NotificationHelper** — Creates channel, posts notification with `PendingIntent` to MainActivity
-- **ReminderScheduler** — Schedules periodic work at 9 AM daily; cancels when user disables
-
-#### UI/Theming
-- **Brand colors** — Teal (`#135A66`) and Leaf Green (`#8CC63F`) from PECA logo
-- **Custom launcher icon** — PECA logo for light and dark themes
-- **Custom Material 3 ColorSchemes** — Light and dark with `surfaceVariant` for cards
-- **No icons in bottom nav** — Text-only tabs (Home / Profile)
-
-#### Internationalization
-- **English** — Full app translation
-- **Kiswahili** — Full app translation
-- **Live switching** — No restart required (via `CompositionLocal`)
-- **Locale-aware formatters** — Date month names and weekday labels translate automatically
-
-#### Build
-- **Kotlin 2.2.10** with **KSP 2.3.6**
-- **AGP 9.x** with built-in Kotlin support
-- **Room 2.8.4** (KSP2-compatible)
-- **Compose BOM** with Material 3
-
-### Fixed
-- **Room 2.6.1 → 2.8.4** — Fixed "unexpected jvm signature V" error with KSP2
-- **KSP 2.1.20 → 2.3.6** — Fixed KSP/Kotlin version mismatch and built-in Kotlin support
-- **Duplicate resources** — Removed `.webp` files conflicting with `.png` launcher icons
-- **`ic_launcher_background` color** — Added missing color resource for adaptive icons
-- **`POST_NOTIFICATIONS` permission** — Added for Android 13+ runtime permission
-
-### Security
-- **`INTERNET` permission** — Required for public API
-- **`POST_NOTIFICATIONS` permission** — Required for Android 13+ notifications
-- **Privacy-first** — All data stored locally; no account; only anonymous API calls to `api.adviceslip.com`
-- **Data deletion** — Logout clears both Room database and DataStore
-
-### Known Limitations
-- **Language switch** only affects app-internal strings (not system notifications)
-- **Symptom logging screen** is prepared (`SymptomLog` entity, `LogScreen`) but not fully wired into navigation
-- **Tips API** returns general advice (not medical advice) — clearly labeled in Privacy dialog
+**Course:** ITU08111 – Mobile Application Development  
+**Assignment:** A1  
+**Category:** B – Utility Application in Kotlin  
+**Student:** [Galos Magnus Mgaya]  
+**Registration Number:** [03.9799.01.01.2024]  
+**Instructor:** Kelvin Andrew Mbuya  
 
 ---
 
-## [Unreleased]
+## 1. Introduction
 
-### Planned
-- Wire `LogScreen` into bottom navigation
-- Add cycle prediction history
-- Add export data feature
-- Add widgets
+PECA (Period Care) is an Android application developed to help users track their menstrual cycles and access basic menstrual health information. The application is built using Kotlin and Jetpack Compose.
 
----
+**Problem Statement**
 
-## Version History
+Many menstrual tracking applications are available in English only, depend heavily on internet connectivity, and may collect personal user information. This can make them less convenient for users who prefer local language support and privacy.
 
-| Version | Date | Notes |
-|---------|------|-------|
-| 1.0.0 | 2026-12-22 | Initial release |
+**Proposed Solution**
+
+PECA provides a simple solution by supporting both English and Kiswahili, allowing users to access stored information offline, and keeping personal data on their devices. The application does not require users to create online accounts or send their personal cycle records to an external server.
+
+## 2. System Requirements (Category B)
+
+The application implements the following Category B requirements:
+
+| No. | Requirement | PECA Implementation |
+|---|---|---|
+| 1 | At least three related tools | Cycle Calendar, Daily Tips and Period Reminders |
+| 2 | Room database for stored records | UserCycle, WellnessTip and SymptomLog |
+| 3 | DataStore preferences | Name, dark mode, language and reminder settings |
+| 4 | Device capability | Notifications using WorkManager and NotificationHelper |
+| 5 | Public API with offline support | Retrofit API integration with Room caching |
+| 6 | Light and dark themes | Material 3 ColorSchemes |
+| 7 | English and Kiswahili support | LocalStrings CompositionLocal |
+
+## 3. System Design
+
+### 3.1 Application Architecture
+
+PECA uses the Model-View-ViewModel (MVVM) architecture to separate the user interface, application logic and data management.
+
+The main components include:
+
+- **UI Layer:** Displays application screens using Jetpack Compose.
+- **ViewModel Layer:** Manages screen data and application state.
+- **Repository Layer:** Handles communication between the ViewModels and data sources.
+- **Data Layer:** Manages local database records, preferences and network requests.
+- **Domain Layer:** Contains the cycle calculation logic implemented in Kotlin.
+
+The application uses StateFlow to communicate changes from the ViewModel to the user interface.
+
+### 3.2 Database Design
+
+The application uses Room Database, version 2, to store information locally.
+
+| Table | Main Fields |
+|---|---|
+| user_cycle | id, startDate, cycleLength |
+| wellness_tip | id, tipText, cachedAt |
+| symptom_log | id, date, symptoms, mood, notes |
+
+### 3.3 DataStore Preferences
+
+DataStore Preferences is used to save application settings.
+
+| Key | Purpose |
+|---|---|
+| onboarding_completed | Stores onboarding completion status |
+| signup_completed | Stores profile setup status |
+| user_name | Stores the user's display name |
+| dark_mode | Stores theme preference |
+| language | Stores selected language (en/sw) |
+| reminder_enabled | Stores notification preference |
+
+### 3.4 Application Screens
+
+The application consists of the following main screens:
+
+1. **Splash Screen:** Displays the PECA logo with a short animation.
+2. **Onboarding Screen:** Introduces the application and provides a Get Started option.
+3. **Signup Screen:** Allows users to enter their name, cycle length and information about their last period.
+4. **Home Screen:** Displays the cycle calendar, cycle statistics, phase information and daily wellness tip.
+5. **Profile Screen:** Allows users to manage personal details, language preferences, theme settings and logout.
+
+## 4. Implementation
+
+### 4.1 Technology Stack
+
+The following technologies are used in developing PECA:
+
+| Layer | Technology |
+|---|---|
+| Programming Language | Kotlin |
+| User Interface | Jetpack Compose |
+| Design System | Material Design 3 |
+| Architecture | MVVM |
+| Local Database | Room |
+| Settings | DataStore Preferences |
+| Networking | Retrofit and OkHttp |
+| JSON Parsing | Gson |
+| Background Tasks | WorkManager |
+| Navigation | Navigation Compose |
+
+### 4.2 Key Features Implementation
+
+**Cycle Calendar**
+
+The calendar displays menstrual cycle information using different colors to help users identify different cycle days.
+
+- Pink represents period days (days 0–4).
+- Orange represents the fertile window (days 8–14).
+- Green represents other estimated safe days.
+- Teal represents the current day.
+
+**Cycle Phases**
+
+The application provides information about the four main menstrual cycle phases:
+
+- Menstrual Phase (days 1–5).
+- Follicular Phase (days 6–13).
+- Ovulation Phase (days 14–16).
+- Luteal Phase (day 17 onwards).
+
+**Daily Wellness Tips**
+
+Daily wellness tips are retrieved from the public API at `api.adviceslip.com`. The application uses Retrofit to retrieve information and Room Database to cache the tips for offline access.
+
+**Language Switching**
+
+Users can switch between English and Kiswahili without restarting the application. This functionality is implemented using CompositionLocalProvider and LocalStrings.
+
+**Period Reminders**
+
+WorkManager is used to schedule daily background tasks at 9:00 AM. The application sends a notification when the expected period is within three days, provided reminders are enabled.
+
+**Dark Mode**
+
+The application supports both light and dark themes using Material Design 3. The selected theme preference is stored using DataStore.
+
+## 5. Testing
+
+Testing was performed to check the functionality of the application and ensure that the main features work as expected.
+
+### 5.1 Unit Testing
+
+A total of 10 unit tests were created for the CycleLogic class.
+
+The tests cover the following areas:
+
+- Menstrual cycle phase boundaries (4 tests).
+- Cycle category boundaries (4 tests).
+- Cycle calculation wrap-around (1 test).
+- Dates before the cycle start date (1 test).
+
+**Testing Command:**
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+**Test Result:** All 10 unit tests passed.
+
+### 5.2 Manual Testing
+
+Manual testing was performed using a Samsung SM-A037F device running Android 13.
+
+| Test Case | Result |
+|---|---|
+| Onboarding flow | Passed |
+| Signup validation | Passed |
+| Home calendar colors | Passed |
+| Daily Tips (online and offline) | Passed |
+| Language switching (English and Kiswahili) | Passed |
+| Dark mode toggle | Passed |
+| Edit personal details | Passed |
+| Logout clears data | Passed |
+| Notification permission | Passed |
+| Splash screen animation | Passed |
+
+## 6. Challenges and Solutions
+
+During development, several technical challenges were encountered and resolved.
+
+| Challenge | Solution |
+|---|---|
+| KSP version incompatibility with Kotlin 2.2.10 | Updated KSP to version 2.3.6 |
+| Room 2.6.1 KSP2 crash | Updated Room to version 2.8.4 |
+| Duplicate PNG and WebP icon files | Removed duplicate WebP files |
+| Deprecated statusBarColor | Used enableEdgeToEdge() |
+| Language changes not updating immediately | Implemented CompositionLocalProvider |
+
+## 7. Conclusion
+
+PECA is an Android utility application developed using Kotlin and Jetpack Compose. It provides menstrual cycle tracking, educational information, daily wellness tips and period reminders.
+
+The application addresses the seven Category B requirements through the use of Room Database, DataStore Preferences, WorkManager, Retrofit, Material Design 3 and multilingual support.
+
+The project also demonstrates the use of MVVM architecture, local data storage, API integration and unit testing in Android application development.
+
+## Appendix: Declaration of Own Work
+
+I, **[Galos Magnus Mgaya]**, Registration Number **[03.9799.01.01.2021]**, declare that this project is my own work and that it has been developed in accordance with the assignment guidelines.
+
+**Signature:** ______________________________
+
+**Date:** December 2026
